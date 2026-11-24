@@ -1,0 +1,233 @@
+/* MMI Tools for WooCommerce: product picture tools on the product edit screen.
+ * Colours follow the WordPress admin palette so the boxes still look native. */
+
+:root {
+	--mmiwc-accent: var(--wp-admin-theme-color, #2271b1);
+	--mmiwc-muted: #646970;
+	--mmiwc-warning: #996800;
+	--mmiwc-border: #dcdcde;
+	--mmiwc-drop-bg: #f0f6fc;
+	--mmiwc-copied: #00a32a;
+	--mmiwc-gap: 6px;
+	--mmiwc-list-thumb: 48px;
+	--mmiwc-drag-size: 80px; /* WooCommerce's gallery tile */
+}
+
+/* ── Picture details ─────────────────────────────────────────────── */
+
+.mmiwc-info {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	margin: 8px 0 0;
+	font-size: 12px;
+	line-height: 1.5;
+	color: var(--mmiwc-muted);
+	overflow-wrap: anywhere;
+}
+
+.mmiwc-info .mmiwc-file {
+	align-self: flex-start;
+	text-align: left;
+	font-weight: 600;
+	color: var(--mmiwc-accent);
+	overflow-wrap: anywhere;
+}
+
+.mmiwc-info .mmiwc-file::after {
+	font-family: dashicons;
+	content: "\f105"; /* dashicons-admin-page: copy */
+	margin-left: 4px;
+	vertical-align: middle;
+	opacity: 0.6;
+}
+
+.mmiwc-info .mmiwc-file.mmiwc-copied::after {
+	content: "\f147"; /* dashicons-yes */
+	color: var(--mmiwc-copied);
+	opacity: 1;
+}
+
+.mmiwc-info .mmiwc-alt-missing {
+	color: var(--mmiwc-warning);
+}
+
+.mmiwc-offscreen {
+	position: fixed;
+	top: 0;
+	left: -9999px;
+	opacity: 0;
+}
+
+/* Thumbnails view: the gallery's square tiles stay as WooCommerce draws them;
+ * details show in the tile's tooltip. */
+#woocommerce-product-images .inside #product_images_container:not(.mmiwc-view-list) li.image .mmiwc-info {
+	display: none;
+}
+
+/* ── Gallery view switch ─────────────────────────────────────────── */
+
+.mmiwc-view {
+	display: flex;
+	gap: 4px;
+	margin: 0 0 4px 9px;
+}
+
+.mmiwc-view .button[aria-pressed="true"] {
+	background: var(--mmiwc-accent);
+	border-color: var(--mmiwc-accent);
+	color: #fff;
+}
+
+/* ── List view ───────────────────────────────────────────────────── */
+
+#woocommerce-product-images .inside #product_images_container.mmiwc-view-list ul li.image,
+#woocommerce-product-images .inside #product_images_container.mmiwc-view-list ul li.wc-metabox-sortable-placeholder {
+	float: none;
+	display: flex;
+	align-items: flex-start;
+	gap: var(--mmiwc-gap);
+	width: auto;
+	margin: 9px 9px 0 0;
+	padding: var(--mmiwc-gap) 40px var(--mmiwc-gap) var(--mmiwc-gap);
+	background: #fff;
+}
+
+#woocommerce-product-images .inside #product_images_container.mmiwc-view-list ul li.wc-metabox-sortable-placeholder {
+	min-height: var(--mmiwc-list-thumb);
+}
+
+#woocommerce-product-images .inside #product_images_container.mmiwc-view-list ul li.image > img,
+#woocommerce-product-images .inside #product_images_container.mmiwc-view-list ul li.image > video {
+	flex: 0 0 var(--mmiwc-list-thumb);
+	width: var(--mmiwc-list-thumb);
+	height: var(--mmiwc-list-thumb);
+	object-fit: cover;
+}
+
+#woocommerce-product-images .inside #product_images_container.mmiwc-view-list li.image .mmiwc-info {
+	margin: 0;
+	min-width: 0;
+}
+
+#woocommerce-product-images .inside #product_images_container.mmiwc-view-list ul ul.actions {
+	display: block;
+	top: var(--mmiwc-gap);
+	right: var(--mmiwc-gap);
+}
+
+/* ── Make product image button ───────────────────────────────────────
+ * Selectors start like WooCommerce's own gallery rules (two IDs) so they outrank them. */
+
+/* WooCommerce hides an item's buttons with display:none until hover, which also takes
+ * them out of the keyboard's Tab order. Keep them laid out but invisible instead. */
+#woocommerce-product-images .inside #product_images_container ul li.mmiwc-decorated ul.actions {
+	display: block;
+	opacity: 0;
+}
+
+#woocommerce-product-images .inside #product_images_container ul li.mmiwc-decorated:hover ul.actions,
+#woocommerce-product-images .inside #product_images_container ul li.mmiwc-decorated:focus-within ul.actions,
+#woocommerce-product-images .inside #product_images_container.mmiwc-view-list ul li.mmiwc-decorated ul.actions {
+	opacity: 1;
+}
+
+@media (max-width: 768px), (hover: none) {
+	#woocommerce-product-images .inside #product_images_container ul li.mmiwc-decorated ul.actions {
+		opacity: 1;
+	}
+}
+
+#woocommerce-product-images .inside #product_images_container ul ul.actions li a.mmiwc-make-product-image {
+	display: block;
+	position: relative;
+	width: 1em;
+	height: 1em;
+	font-size: 1.4em;
+	text-indent: -9999px;
+	cursor: pointer;
+}
+
+#woocommerce-product-images .inside #product_images_container ul ul.actions li a.mmiwc-make-product-image::before {
+	font-family: dashicons;
+	content: "\f155"; /* dashicons-star-filled */
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 1em;
+	height: 1em;
+	line-height: 1em;
+	text-indent: 0;
+	text-align: center;
+	color: #999;
+	background: #fff;
+	border-radius: 50%;
+}
+
+#woocommerce-product-images .inside #product_images_container ul ul.actions li a.mmiwc-make-product-image:hover::before,
+#woocommerce-product-images .inside #product_images_container ul ul.actions li a.mmiwc-make-product-image:focus::before {
+	color: var(--mmiwc-accent);
+}
+
+/* ── Product image box as a drop target ──────────────────────────── */
+
+/* The picture being dragged, drawn on the page so the gallery box can't clip it. */
+.mmiwc-drag-helper {
+	width: var(--mmiwc-drag-size);
+	height: var(--mmiwc-drag-size);
+	border: 1px solid var(--mmiwc-border);
+	border-radius: 2px;
+	background: #fff;
+	box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+	box-sizing: border-box;
+	cursor: move;
+	overflow: hidden;
+}
+
+.mmiwc-drag-helper img,
+.mmiwc-drag-helper video {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.mmiwc-drop-hint {
+	display: none;
+	margin: 0 10px;
+	padding: 10px;
+	border: 2px dashed var(--mmiwc-accent);
+	border-radius: 4px;
+	background: var(--mmiwc-drop-bg);
+	color: var(--mmiwc-accent);
+	font-weight: 600;
+	text-align: center;
+}
+
+#postimagediv.mmiwc-drop-active .mmiwc-drop-hint {
+	display: block;
+	margin-top: 10px;
+}
+
+#postimagediv.mmiwc-drop-hover {
+	box-shadow: 0 0 0 2px var(--mmiwc-accent);
+}
+
+#postimagediv.mmiwc-drop-hover .mmiwc-drop-hint {
+	border-style: solid;
+}
+
+/* Core pads this box's paragraphs, not the box (#postimagediv .inside has no padding). */
+#postimagediv .inside > .mmiwc-info {
+	margin: 0;
+	padding: 0 10px 10px;
+}
+
+#postimagediv .mmiwc-note {
+	margin: 0 10px 10px;
+}
+
+#postimagediv .mmiwc-note p {
+	margin: 0.5em 0;
+	padding: 0;
+}
