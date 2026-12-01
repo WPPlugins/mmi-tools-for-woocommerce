@@ -2,8 +2,8 @@
 /**
  * Plugin Name:       MMI Tools for WooCommerce
  * Plugin URI:        https://mannmade.us/plugins/mmi-tools-for-woocommerce/
- * Description:       Faster product pictures on the product edit screen: drag a gallery picture onto Product image to make it the main picture, and see each picture's file name, size and alt text.
- * Version:           1.0.0
+ * Description:       Faster product pictures on the product edit screen: drag pictures between Product image and the gallery, and see each picture's file name, size and alt text.
+ * Version:           1.1.0
  * Requires at least: 6.5
  * Requires PHP:      7.4
  * Requires Plugins:  woocommerce
@@ -22,7 +22,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'MMIWC_VERSION', '1.0.0' );
+define( 'MMIWC_VERSION', '1.1.0' );
 define( 'MMIWC_FILE', __FILE__ );
 define( 'MMIWC_PATH', plugin_dir_path( __FILE__ ) );
 define( 'MMIWC_URL', plugin_dir_url( __FILE__ ) );

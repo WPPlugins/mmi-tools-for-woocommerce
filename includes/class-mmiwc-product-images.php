@@ -65,6 +65,7 @@ final class MMIWC_Product_Images {
 					'makeProductImage' => __( 'Make product image', 'mmi-tools-for-woocommerce' ),
 					'dropHint'         => __( 'Drop to make this the product image', 'mmi-tools-for-woocommerce' ),
 					'changed'          => __( 'Product image changed. It is saved when you update the product.', 'mmi-tools-for-woocommerce' ),
+					'movedToGallery'   => __( 'Product image moved into the gallery. It is saved when you update the product.', 'mmi-tools-for-woocommerce' ),
 					'undo'             => __( 'Undo', 'mmi-tools-for-woocommerce' ),
 					'undone'           => __( 'Change undone.', 'mmi-tools-for-woocommerce' ),
 					'copyName'         => __( 'Copy file name', 'mmi-tools-for-woocommerce' ),

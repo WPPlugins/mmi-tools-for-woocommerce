@@ -31,8 +31,8 @@ final class MMIWC_Tools {
 		self::add(
 			'make_product_image',
 			array(
-				'label'       => __( 'Make product image from the gallery', 'mmi-tools-for-woocommerce' ),
-				'description' => __( 'Drag a gallery picture onto Product image, or use its star button, to make it the main picture. The old main picture moves into the gallery.', 'mmi-tools-for-woocommerce' ),
+				'label'       => __( 'Move pictures between Product image and the gallery', 'mmi-tools-for-woocommerce' ),
+				'description' => __( 'Drag a gallery picture onto Product image, or use its star button, to make it the main picture; the old main picture moves into the gallery. Drag the product image into the gallery to move it there and leave Product image empty.', 'mmi-tools-for-woocommerce' ),
 				'load'        => array( 'MMIWC_Product_Images', 'init' ),
 			)
 		);

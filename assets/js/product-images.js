@@ -3,8 +3,9 @@
  *
  * Works only on the fields WordPress and WooCommerce already save on Update:
  * #_thumbnail_id (Product image) and #product_image_gallery (Product gallery).
- * WooCommerce's gallery sortable is left as it is; the Product image box is made a
- * drop target for its items.
+ * WooCommerce's gallery sortable is left as it is: the Product image box is made a
+ * drop target for its items, and the product image a draggable connected to it, so a
+ * picture moves either way.
  */
 ( function ( $ ) {
 	'use strict';
@@ -18,6 +19,7 @@
 		featuredBox: '#postimagediv',
 		featuredInside: '#postimagediv .inside',
 		featuredInput: '#_thumbnail_id',
+		featuredLink: '#postimagediv #set-post-thumbnail',
 		galleryBox: '#woocommerce-product-images',
 		gallery: '#product_images_container',
 		galleryList: '#product_images_container ul.product_images',
@@ -31,6 +33,13 @@
 		dropActive: 'mmiwc-drop-active',
 		dropHover: 'mmiwc-drop-hover',
 		dragHelper: 'mmiwc-drag-helper',
+		fromProductImage: 'mmiwc-from-product-image',
+	};
+	const DRAG = {
+		distance: 5, // px before a press on the product image becomes a drag, so a click still opens the media window
+		tileHalf: 40, // half of the 80px gallery tile the dragged copy is drawn as (--mmiwc-drag-size)
+		revertMs: 150,
+		zIndex: 100000,
 	};
 	const VIEW_KEY = 'mmiwc.galleryView';
 	const i18n = config.i18n;
@@ -269,8 +278,8 @@
 			}
 			saveGalleryOrder( $list );
 			setProductImage( newId );
-			lastChange = { newId: newId, oldId: oldId, index: index };
-			showNote();
+			lastChange = { kind: 'swap', newId: newId, oldId: oldId, index: index };
+			showNote( i18n.changed );
 		};
 
 		if ( oldId ) {
@@ -289,6 +298,15 @@
 		const change = lastChange;
 		const $list = $( SELECTORS.galleryList );
 		lastChange = null;
+
+		if ( 'toGallery' === change.kind ) {
+			change.$item.remove();
+			saveGalleryOrder( $list );
+			setProductImage( change.id );
+			$( SELECTORS.featuredBox ).children( '.mmiwc-note' ).remove();
+			speak( i18n.undone );
+			return;
+		}
 
 		withPicture( change.newId, function ( picture ) {
 			const $back = galleryItem( picture );
@@ -314,15 +332,75 @@
 		} );
 	}
 
-	function showNote() {
+	function showNote( message ) {
 		const $box = $( SELECTORS.featuredBox );
 		$box.children( '.mmiwc-note' ).remove();
 		$( '<div />', { class: 'mmiwc-note notice notice-info inline' } )
-			.append( $( '<p />' ).text( `${ i18n.changed } ` ).append(
+			.append( $( '<p />' ).text( `${ message } ` ).append(
 				$( '<button />', { type: 'button', class: 'button-link mmiwc-undo', text: i18n.undo } )
 			) )
 			.appendTo( $box );
-		speak( i18n.changed );
+		speak( message );
+	}
+
+	/* ── Product image into the gallery ─────────────────────────────── */
+
+	/**
+	 * Makes the product image draggable into the gallery. Called again whenever WordPress
+	 * redraws the Product image box, which replaces the image.
+	 */
+	function enableProductImageDrag() {
+		const $link = $( SELECTORS.featuredLink );
+		if ( ! toId( $( SELECTORS.featuredInput ).val() ) || ! $link.find( 'img' ).length || $link.draggable( 'instance' ) ) {
+			return;
+		}
+		$link.draggable( {
+			appendTo: document.body,
+			connectToSortable: SELECTORS.galleryList,
+			distance: DRAG.distance,
+			revert: 'invalid',
+			revertDuration: DRAG.revertMs,
+			zIndex: DRAG.zIndex,
+			// The tile sits under the pointer. Left at the grab point on the large product image it trailed
+			// far behind, and the gallery only takes an item once half of it is over the gallery.
+			cursorAt: { left: DRAG.tileHalf, top: DRAG.tileHalf },
+			// The copy that lands in the gallery: a gallery item, like WooCommerce's own.
+			helper: function () {
+				const id = toId( $( SELECTORS.featuredInput ).val() );
+				const known = pictures[ id ];
+				return galleryItem( { id: id, thumb: known && known.thumb ? known.thumb : $link.find( 'img' ).attr( 'src' ) } )
+					.addClass( [ CLASSES.dragHelper, CLASSES.fromProductImage ] );
+			},
+		} );
+	}
+
+	function enableGalleryDrop( $list ) {
+		const $box = $( SELECTORS.galleryBox );
+		const fromProductImage = ( ui ) => $( ui.item ).is( SELECTORS.featuredLink );
+
+		// A highlight only: anything that took up room would move the gallery out from under the pointer.
+		$list.on( 'sortactivate.mmiwc', function ( event, ui ) {
+			if ( fromProductImage( ui ) ) {
+				$box.addClass( CLASSES.dropActive );
+			}
+		} );
+		$list.on( 'sortdeactivate.mmiwc', function () {
+			$box.removeClass( CLASSES.dropActive );
+		} );
+
+		// The product image's copy is now an item in the gallery: empty Product image.
+		$list.on( 'sortreceive.mmiwc', function ( event, ui ) {
+			if ( ! fromProductImage( ui ) ) {
+				return;
+			}
+			const $item = $list.children( `li.${ CLASSES.fromProductImage }` ).first();
+			const id = toId( $item.attr( 'data-attachment_id' ) );
+			$item.removeClass( [ CLASSES.dragHelper, CLASSES.fromProductImage ] ).removeAttr( 'style' );
+			saveGalleryOrder( $list );
+			setProductImage( -1 );
+			lastChange = { kind: 'toGallery', id: id, $item: $item };
+			showNote( i18n.movedToGallery );
+		} );
 	}
 
 	function enableDrop( $list ) {
@@ -439,6 +517,8 @@
 
 		if ( config.tools.makeProductImage ) {
 			enableDrop( $list );
+			enableGalleryDrop( $list );
+			enableProductImageDrag();
 		}
 		if ( config.tools.details ) {
 			addViewSwitch();
@@ -446,8 +526,15 @@
 				applyView( $( this ).data( 'view' ) );
 			} );
 			showFeaturedDetails();
-			// WordPress replaces the box's contents whenever the product image changes.
-			new MutationObserver( showFeaturedDetails ).observe( $inside[ 0 ], { childList: true } );
 		}
+		// WordPress replaces the Product image box's contents whenever the product image changes.
+		new MutationObserver( function () {
+			if ( config.tools.makeProductImage ) {
+				enableProductImageDrag();
+			}
+			if ( config.tools.details ) {
+				showFeaturedDetails();
+			}
+		} ).observe( $inside[ 0 ], { childList: true } );
 	} );
 }( jQuery ) );

@@ -169,11 +169,15 @@
 	color: var(--mmiwc-accent);
 }
 
-/* ── Product image box as a drop target ──────────────────────────── */
+/* ── Dragging between Product image and Product gallery ──────────── */
 
-/* The picture being dragged, drawn on the page so the gallery box can't clip it. */
-.mmiwc-drag-helper {
+/* The picture being dragged, drawn on the page so the gallery box can't clip it. Once a
+ * product image's copy enters the gallery it is an ordinary gallery item, styled by WooCommerce. */
+body > .mmiwc-drag-helper {
 	width: var(--mmiwc-drag-size);
+	margin: 0;
+	padding: 0;
+	list-style: none;
 	height: var(--mmiwc-drag-size);
 	border: 1px solid var(--mmiwc-border);
 	border-radius: 2px;
@@ -184,18 +188,26 @@
 	overflow: hidden;
 }
 
-.mmiwc-drag-helper img,
-.mmiwc-drag-helper video {
+body > .mmiwc-drag-helper img,
+body > .mmiwc-drag-helper video {
 	display: block;
 	width: 100%;
 	height: 100%;
 	object-fit: cover;
 }
 
+/* Drawn over the Product image box, never in its flow: a hint that took up room would move
+ * the box (and the gallery below it) out from under the pointer as the drag starts. */
 .mmiwc-drop-hint {
 	display: none;
-	margin: 0 10px;
+	position: absolute;
+	top: 50%;
+	left: 10px;
+	right: 10px;
+	z-index: 1;
+	transform: translateY(-50%);
 	padding: 10px;
+	pointer-events: none;
 	border: 2px dashed var(--mmiwc-accent);
 	border-radius: 4px;
 	background: var(--mmiwc-drop-bg);
@@ -204,9 +216,21 @@
 	text-align: center;
 }
 
-#postimagediv.mmiwc-drop-active .mmiwc-drop-hint {
+body > .mmiwc-drag-helper .mmiwc-info,
+body > .mmiwc-drag-helper ul.actions {
+	display: none;
+}
+
+#postimagediv #set-post-thumbnail.ui-draggable img {
+	cursor: move;
+}
+
+.postbox.mmiwc-drop-active > .mmiwc-drop-hint {
 	display: block;
-	margin-top: 10px;
+}
+
+#woocommerce-product-images.mmiwc-drop-active {
+	box-shadow: 0 0 0 2px var(--mmiwc-accent);
 }
 
 #postimagediv.mmiwc-drop-hover {
