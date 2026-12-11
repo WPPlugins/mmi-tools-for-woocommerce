@@ -1,0 +1,218 @@
+/* MMI Tools for WooCommerce: column layout for admin lists.
+ * The editor sits in WordPress's Screen Options panel and uses its look; the list's column widths are
+ * generated per column (see MMIWC_Columns::width_css()) and only set width. */
+
+:root {
+	--mmiwc-columns-accent: var(--wp-admin-theme-color, #2271b1);
+	--mmiwc-columns-muted: #646970;
+	--mmiwc-columns-error: #d63638;
+	--mmiwc-columns-border: #dcdcde;
+	--mmiwc-columns-table-border: #c3c4c7;
+	--mmiwc-columns-table-bg: #fff;
+	--mmiwc-columns-table-shadow: 0 1px 1px rgba(0, 0, 0, 0.04);
+	--mmiwc-columns-cell-padding: 8px 10px;
+	--mmiwc-columns-placeholder: #f0f6fc;
+	--mmiwc-columns-off-opacity: 0.6;
+	--mmiwc-columns-gap: 8px;
+	--mmiwc-columns-label-width: 16em;
+	--mmiwc-columns-width-input: 6.5em;
+	--mmiwc-columns-icon-cell: 28px;
+	--mmiwc-columns-move-cell: 56px;
+	--mmiwc-columns-shown-cell: 9em;
+	--mmiwc-columns-tag-size: 11px;
+}
+
+/* ── The list ───────────────────────────────────────────────────────── */
+
+@media screen and (min-width: 783px) {
+	/* A list with a layout gives every column a width (MMIWC_Columns::width_css()); --mmiwc-table-width
+	 * is the shown columns' total, kept current by columns.js. The box scrolls when they don't fit. */
+	/* Below the list's floated toolbars (bulk actions, pages) and as wide as the list: a scrolling box is a new
+	 * block formatting context, which a browser otherwise narrows to the room beside floats (WebKit: to nothing). */
+	.mmiwc-table-scroll {
+		clear: both;
+		width: 100%;
+		overflow-x: auto;
+	}
+
+	/* Fit the screen: the columns share it out, none narrower than its width. */
+	body.mmiwc-columns-managed table.wp-list-table {
+		width: 100%;
+		min-width: var(--mmiwc-table-width, 100%);
+		max-width: none;
+	}
+
+	/* Scroll sideways: each column exactly its width. */
+	body.mmiwc-columns-scroll table.wp-list-table {
+		width: var(--mmiwc-table-width, 100%);
+		min-width: 100%;
+	}
+}
+
+/* ── The editor, in Screen Options ──────────────────────────────────── */
+
+.mmiwc-columns:not([hidden]) {
+	display: block;
+	margin: 1em 0 0;
+	padding: 1em 0 0;
+	border-top: 1px solid var(--mmiwc-columns-border);
+}
+
+.mmiwc-columns > legend {
+	float: left; /* Lets the legend sit in the flow, like Screen Options' own section headings. */
+	width: 100%;
+	margin: 0 0 4px;
+	font-weight: 600;
+}
+
+.mmiwc-columns-intro {
+	clear: both;
+	margin: 0 0 var(--mmiwc-columns-gap);
+	color: var(--mmiwc-columns-muted);
+}
+
+/* WordPress's .widefat look, copied: the table can't carry .widefat itself (see MMIWC_Columns::editor()). */
+.mmiwc-columns-table {
+	table-layout: auto;
+	width: 100%;
+	clear: both;
+	margin: 0;
+	border-spacing: 0;
+	border: 1px solid var(--mmiwc-columns-table-border);
+	box-shadow: var(--mmiwc-columns-table-shadow);
+	background: var(--mmiwc-columns-table-bg);
+}
+
+.mmiwc-columns-table th,
+.mmiwc-columns-table td {
+	padding: var(--mmiwc-columns-cell-padding);
+	text-align: left;
+	vertical-align: middle;
+	word-wrap: break-word;
+}
+
+.mmiwc-columns-table thead th {
+	border-bottom: 1px solid var(--mmiwc-columns-table-border);
+	font-size: 14px;
+	line-height: 1.3;
+}
+
+.mmiwc-columns-table td {
+	font-size: 13px;
+	line-height: 1.5;
+}
+
+.mmiwc-columns-table .mmiwc-col-handle {
+	width: var(--mmiwc-columns-icon-cell);
+	color: var(--mmiwc-columns-muted);
+}
+
+td.mmiwc-col-handle {
+	cursor: move;
+}
+
+.mmiwc-columns-table .mmiwc-col-move {
+	width: var(--mmiwc-columns-move-cell);
+	white-space: nowrap;
+}
+
+.mmiwc-col-shown {
+	width: var(--mmiwc-columns-shown-cell);
+}
+
+.mmiwc-col-name {
+	overflow-wrap: anywhere;
+}
+
+.mmiwc-col-name .mmiwc-col-source,
+.mmiwc-col-name .mmiwc-col-format {
+	display: block;
+	margin-top: 4px;
+}
+
+.mmiwc-col-tag {
+	padding: 0 6px;
+	border-radius: 2px;
+	background: var(--mmiwc-columns-placeholder);
+	color: var(--mmiwc-columns-accent);
+	font-size: var(--mmiwc-columns-tag-size);
+	text-transform: uppercase;
+}
+
+.mmiwc-col-label {
+	width: 100%;
+	max-width: var(--mmiwc-columns-label-width);
+}
+
+.mmiwc-col-width {
+	width: var(--mmiwc-columns-width-input);
+}
+
+.mmiwc-col-row.mmiwc-col-off .mmiwc-col-name,
+.mmiwc-col-row.mmiwc-col-off .mmiwc-col-label,
+.mmiwc-col-row.mmiwc-col-off .mmiwc-col-width {
+	opacity: var(--mmiwc-columns-off-opacity);
+}
+
+.mmiwc-col-remove {
+	display: inline-flex;
+	align-items: center;
+	gap: 2px;
+	color: var(--mmiwc-columns-error);
+}
+
+.mmiwc-col-move .button-link {
+	color: var(--mmiwc-columns-muted);
+}
+
+.mmiwc-col-move .button-link:hover,
+.mmiwc-col-move .button-link:focus {
+	color: var(--mmiwc-columns-accent);
+}
+
+.mmiwc-col-placeholder {
+	height: 2.5em;
+	background: var(--mmiwc-columns-placeholder);
+	outline: 1px dashed var(--mmiwc-columns-accent);
+}
+
+.mmiwc-columns-add,
+.mmiwc-columns-actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--mmiwc-columns-gap);
+	margin: var(--mmiwc-columns-gap) 0 0;
+}
+
+.mmiwc-add-meta:not([hidden]) {
+	display: inline-flex;
+	flex-wrap: wrap;
+	gap: var(--mmiwc-columns-gap);
+}
+
+.mmiwc-add-key {
+	min-width: var(--mmiwc-columns-label-width);
+}
+
+.mmiwc-columns-fit {
+	margin: var(--mmiwc-columns-gap) 0 0;
+}
+
+.mmiwc-columns-fit legend {
+	margin-bottom: 4px;
+}
+
+.mmiwc-columns-fit label {
+	display: block;
+	margin: 2px 0;
+}
+
+.mmiwc-columns-actions .spinner {
+	float: none;
+	margin: 0;
+}
+
+.mmiwc-columns-status.mmiwc-is-error {
+	color: var(--mmiwc-columns-error);
+}

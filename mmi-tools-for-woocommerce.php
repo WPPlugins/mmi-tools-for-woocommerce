@@ -1,9 +1,9 @@
 <?php
 /**
  * Plugin Name:       MMI Tools for WooCommerce
- * Plugin URI:        https://mannmade.us/plugins/mmi-tools-for-woocommerce/
- * Description:       Faster product pictures on the product edit screen: drag pictures between Product image and the gallery, and see each picture's file name, size and alt text.
- * Version:           1.1.0
+ * Plugin URI:        https://wordpress.org/plugins/mmi-tools-for-woocommerce/
+ * Description:       Faster product pictures on the product edit screen, and the columns you choose on the Products list: drag pictures between Product image and the gallery, see each picture's details, and add, remove, reorder, rename and size list columns.
+ * Version:           1.3.0
  * Requires at least: 6.5
  * Requires PHP:      7.4
  * Requires Plugins:  woocommerce
@@ -22,7 +22,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'MMIWC_VERSION', '1.1.0' );
+define( 'MMIWC_VERSION', '1.3.0' );
 define( 'MMIWC_FILE', __FILE__ );
 define( 'MMIWC_PATH', plugin_dir_path( __FILE__ ) );
 define( 'MMIWC_URL', plugin_dir_url( __FILE__ ) );
@@ -39,6 +39,18 @@ function mmiwc_capability() {
 	 * @param string $capability Default 'edit_products'.
 	 */
 	return (string) apply_filters( 'mmiwc_required_capability', 'edit_products' );
+}
+
+/**
+ * The ?ver= of one of the plugin's own CSS or JS files: the plugin's version and the file's time, so a
+ * changed file reaches browsers and caches even before the version goes up.
+ *
+ * @param string $file Path inside the plugin, e.g. assets/css/columns.css.
+ * @return string
+ */
+function mmiwc_asset_version( $file ) {
+	$path = MMIWC_PATH . $file;
+	return MMIWC_VERSION . ( is_file( $path ) ? '.' . filemtime( $path ) : '' );
 }
 
 add_action(
@@ -58,6 +70,7 @@ add_action(
 		}
 		require_once MMIWC_PATH . 'includes/class-mmiwc-tools.php';
 		require_once MMIWC_PATH . 'includes/class-mmiwc-product-images.php';
+		require_once MMIWC_PATH . 'includes/class-mmiwc-columns.php';
 		MMIWC_Tools::init();
 	}
 );

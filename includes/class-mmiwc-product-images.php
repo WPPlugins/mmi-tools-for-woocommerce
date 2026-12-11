@@ -44,12 +44,12 @@ final class MMIWC_Product_Images {
 			return;
 		}
 
-		wp_enqueue_style( 'mmiwc-product-images', MMIWC_URL . 'assets/css/product-images.css', array(), MMIWC_VERSION );
+		wp_enqueue_style( 'mmiwc-product-images', MMIWC_URL . 'assets/css/product-images.css', array(), mmiwc_asset_version( 'assets/css/product-images.css' ) );
 		wp_enqueue_script(
 			'mmiwc-product-images',
 			MMIWC_URL . 'assets/js/product-images.js',
 			array( 'jquery', 'jquery-ui-droppable', 'wc-admin-product-meta-boxes', 'media-editor', 'wp-a11y' ),
-			MMIWC_VERSION,
+			mmiwc_asset_version( 'assets/js/product-images.js' ),
 			true
 		);
 		wp_localize_script(
