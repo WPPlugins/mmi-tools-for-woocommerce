@@ -69,6 +69,17 @@ final class MMIWC_Tools {
 			)
 		);
 
+		self::add(
+			'bulk',
+			array(
+				'label'       => __( 'Bulk changes in steps', 'mmi-tools-for-woocommerce' ),
+				'description' => __( 'When Bulk edit (publishing, for example), Move to Trash, Restore or Delete permanently would change more than 20 products, they are changed a few at a time with a progress bar, instead of all in one request that can time out and stop the store answering. Pause, continue or stop it; products that weren\'t changed are listed with the reason. Check every row on the Products list to select all the products it matches, across all its pages.', 'mmi-tools-for-woocommerce' ),
+				'load'        => array( 'MMIWC_Bulk', 'init' ),
+				'where'       => __( 'Products list and other admin lists', 'mmi-tools-for-woocommerce' ),
+				'link'        => admin_url( 'edit.php?post_type=product' ),
+			)
+		);
+
 		/**
 		 * Fires once the built-in tools are registered, so an add-on can register its own with MMIWC_Tools::add().
 		 *

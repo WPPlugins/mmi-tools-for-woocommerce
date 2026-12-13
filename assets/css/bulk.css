@@ -1,0 +1,65 @@
+/* MMI Tools for WooCommerce: bulk changes in steps, on the Products list. */
+
+:root {
+	--mmiwc-bulk-bar-bg: #f0f6fc; /* WordPress's light blue notice background */
+	--mmiwc-bulk-bar-border: #c3c4c7; /* WordPress's list table border */
+}
+
+.mmiwc-bulk-panel .mmiwc-bulk-title {
+	margin: 0.75em 0 0.5em;
+	font-size: 14px;
+}
+
+.mmiwc-bulk-panel .mmiwc-bulk-progress {
+	display: block;
+	width: 100%;
+	max-width: 640px;
+	height: 12px;
+	accent-color: var(--wp-admin-theme-color, #2271b1);
+}
+
+.mmiwc-bulk-panel .mmiwc-bulk-wait:empty {
+	display: none;
+}
+
+.mmiwc-bulk-panel .mmiwc-bulk-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.mmiwc-bulk-panel .mmiwc-bulk-notes {
+	margin: 0 0 0.75em;
+}
+
+.mmiwc-bulk-panel .mmiwc-bulk-notes summary {
+	cursor: pointer;
+	font-weight: 600;
+}
+
+.mmiwc-bulk-panel .mmiwc-bulk-notes ul {
+	max-height: 240px;
+	overflow-y: auto;
+	margin: 0.5em 0 0;
+	padding-left: 1.5em;
+	list-style: disc;
+}
+
+.mmiwc-bulk-select {
+	clear: both;
+	margin: 0 0 8px;
+	padding: 8px 12px;
+	background: var(--mmiwc-bulk-bar-bg);
+	border: 1px solid var(--mmiwc-bulk-bar-border);
+	text-align: center;
+}
+
+.mmiwc-bulk-all-note {
+	font-weight: 600;
+}
+
+.mmiwc-bulk-spinner {
+	float: none;
+	margin: 0 0 0 6px;
+	vertical-align: middle;
+}
