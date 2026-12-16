@@ -97,6 +97,13 @@
 	const $status = $root.find( SELECTORS.status );
 	let keysLoaded = false;
 
+	/**
+	 * Fill a translated template's %s, %d and numbered (%1$s) placeholders, like PHP's sprintf().
+	 *
+	 * @param {string} template  Template.
+	 * @param {...*}   values    Values, in placeholder order.
+	 * @return {string} The filled text.
+	 */
 	function format( template, ...values ) {
 		let i = 0;
 		return template.replace( /%(\d\$)?[sd]/g, function ( match, position ) {
@@ -105,12 +112,17 @@
 		} );
 	}
 
+	/** Read a message to screen readers, when wp.a11y is loaded. */
 	function speak( message ) {
 		if ( window.wp && wp.a11y && wp.a11y.speak ) {
 			wp.a11y.speak( message );
 		}
 	}
 
+	/**
+	 * Show a message in the editor's status line (red when it is an error) and read it out.
+	 * An empty message clears the line.
+	 */
 	function setStatus( message, isError ) {
 		$status.text( message ).toggleClass( CLASSES.statusError, !! isError );
 		if ( message ) {
@@ -118,6 +130,7 @@
 		}
 	}
 
+	/** A fresh key for an added column (mmiwc_ and 8 characters), not yet used by any row. */
 	function newKey() {
 		let key;
 		do {
@@ -126,6 +139,14 @@
 		return key;
 	}
 
+	/**
+	 * A link-style button showing one dashicon, labelled for screen readers and on hover.
+	 *
+	 * @param {string} icon         Dashicon name without the dashicons- prefix.
+	 * @param {string} label        Accessible label and tooltip.
+	 * @param {string} [extraClass] Class to add.
+	 * @return {jQuery} The button.
+	 */
 	function iconButton( icon, label, extraClass ) {
 		return $( '<button type="button" class="button-link"></button>' )
 			.addClass( extraClass || '' )
@@ -214,6 +235,7 @@
 		return $row;
 	}
 
+	/** Redraw every editor row from a column list, then the Add list's choices. */
 	function render( columns ) {
 		$rows.empty();
 		columns.forEach( function ( column ) {
@@ -269,6 +291,12 @@
 		} );
 	}
 
+	/**
+	 * The first width field outside the allowed range, so save() can refuse and focus it.
+	 * Empty fields mean automatic width and pass.
+	 *
+	 * @return {HTMLInputElement|null} The field, or null when every width is fine.
+	 */
 	function invalidWidth() {
 		let bad = null;
 		$rows.find( SELECTORS.width ).each( function () {
@@ -284,10 +312,12 @@
 
 	/* ── Adding columns ─────────────────────────────────────────────── */
 
+	/** An Add list choice's value: "type:source". */
 	function optionValue( option ) {
 		return `${ option.type }:${ option.source }`;
 	}
 
+	/** Whether the editor already has an added column with this type and source. */
 	function inEditor( type, source ) {
 		return $rows.find( SELECTORS.row ).filter( function () {
 			const column = $( this ).data( 'column' );
@@ -295,6 +325,10 @@
 		} ).length > 0;
 	}
 
+	/**
+	 * Rebuild the Add list from the catalog, greying out columns already in the editor, and keep
+	 * the current choice when it is still available.
+	 */
 	function refreshAddOptions() {
 		const $select = $root.find( SELECTORS.addType );
 		const current = $select.val();
@@ -319,6 +353,10 @@
 		}
 	}
 
+	/**
+	 * Fetch the custom field names to suggest, once per page. A failed fetch can be retried by
+	 * choosing Custom field again.
+	 */
 	function loadKeys() {
 		if ( keysLoaded ) {
 			return;
@@ -338,6 +376,7 @@
 		} );
 	}
 
+	/** Show the custom field inputs only when Custom field is chosen, and fetch suggestions then. */
 	function onTypeChange() {
 		const isCustom = CUSTOM_FIELD === $root.find( SELECTORS.addType ).val();
 		$root.find( SELECTORS.addMeta ).prop( 'hidden', ! isCustom );
@@ -347,6 +386,10 @@
 		}
 	}
 
+	/**
+	 * Add the chosen column as a new editor row, after checking the limit, duplicates and (for a
+	 * custom field) that the name is valid and not private. Nothing is saved until Save.
+	 */
 	function addColumn() {
 		const value = $root.find( SELECTORS.addType ).val();
 		if ( ! value ) {
@@ -393,11 +436,16 @@
 
 	/* ── Saving ─────────────────────────────────────────────────────── */
 
+	/** Disable Save and Start over and show the spinner while a save is on its way. */
 	function busy( isBusy ) {
 		$root.find( `${ SELECTORS.save }, ${ SELECTORS.reset }` ).prop( 'disabled', isBusy );
 		$root.find( SELECTORS.spinner ).toggleClass( CLASSES.spinnerOn, isBusy );
 	}
 
+	/**
+	 * Save the layout for everyone and reload the list. A layout that is the list's own is sent
+	 * as a reset, so the saved layout is forgotten.
+	 */
 	function save() {
 		const badWidth = invalidWidth();
 		if ( badWidth ) {
@@ -431,6 +479,9 @@
 			} );
 	}
 
+	/**
+	 * Put the editor back to the list's own columns, order and fit. Nothing changes until Save.
+	 */
 	function startOver() {
 		const byKey = {};
 		editor.columns.forEach( function ( column ) {

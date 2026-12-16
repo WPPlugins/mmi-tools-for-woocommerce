@@ -4,7 +4,7 @@ Tags: woocommerce, product images, bulk edit, admin columns, media library
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.4.0
+Stable tag: 1.4.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -48,14 +48,14 @@ WordPress changes every selected product in one request when you bulk edit, publ
 * Each product is changed through WordPress's own bulk edit, so WooCommerce's bulk edit fields (price, stock, shipping class and more) and other plugins' are saved just as before.
 * Products that weren't changed are listed with the reason (someone else is editing it, you aren't allowed to, or the server stopped while saving it), with a link to each.
 * Select more than one page of products: check every row on the page and click **Select all … products in this list**.
-* Close the page and the change pauses; open the Products list again to continue it.
+* Close the page and the change pauses; open the Products list again and click **Continue** to pick it up where it left off.
 
 = Light and private =
 
 * Loads only on the product edit screen, the Products list and the lists whose columns you manage.
 * Adds no database tables. The column layouts are one setting, and a list with no layout is drawn exactly as before. A bulk change keeps its progress in two settings, removed a week after it ends.
 * Never contacts any outside service, and collects no data.
-* Works with WooCommerce's classic product editor, the only product editor in WooCommerce 11.
+* Works with WooCommerce's classic product editor.
 
 = Every tool in one place =
 
@@ -120,6 +120,9 @@ Yes. Their steps take turns, so the server never runs two at once.
 5. Choose the Products list's columns in Screen Options: add product fields, take columns out, reorder, rename and size them.
 
 == Changelog ==
+
+= 1.4.1 =
+* Code comments brought up to date. No change to how the plugin works.
 
 = 1.4.0 =
 * New: Bulk changes in steps. Bulk edit, Move to Trash, Restore and Delete permanently on more than 20 products now run a few products at a time with a progress bar, Pause, Continue and Stop, instead of in one request that can time out. Products that weren't changed are listed with the reason. Select every product the list matches, across all its pages.

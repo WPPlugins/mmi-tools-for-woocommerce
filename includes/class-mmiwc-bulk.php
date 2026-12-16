@@ -668,7 +668,7 @@ final class MMIWC_Bulk {
 	 */
 	private static function lock( $wait ) {
 		global $wpdb;
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- a lock, not data.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- GET_LOCK takes a MySQL lock; there is no data to read through WP's API or cache.
 		$got = $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, %d)', self::lock_name(), $wait ) );
 		return null === $got || '1' === (string) $got; // null: the database can't lock; run unlocked rather than never.
 	}
@@ -676,7 +676,7 @@ final class MMIWC_Bulk {
 	/** Release the lock. */
 	private static function unlock() {
 		global $wpdb;
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- a lock, not data.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- RELEASE_LOCK frees the MySQL lock; there is no data to read through WP's API or cache.
 		$wpdb->query( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', self::lock_name() ) );
 	}
 

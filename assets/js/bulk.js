@@ -46,6 +46,10 @@
 
 	/* ── Select every product the list matches ─────────────────────────── */
 
+	/**
+	 * Redraw the "select all products in this list" bar above the table, and Bulk edit's
+	 * note, from the ticked rows. Untick one row and the whole-list choice is dropped.
+	 */
 	function refreshSelection() {
 		const $rows = $( SELECTORS.rowBoxes );
 		const checked = $rows.filter( ':checked' ).length;
@@ -100,6 +104,13 @@
 
 	/* ── Taking over the list's bulk actions ───────────────────────────── */
 
+	/**
+	 * Which of our bulk actions a submit button starts: 'edit' for Bulk edit's Update, the
+	 * chosen action for Apply, or '' when the list's own handling should run.
+	 *
+	 * @param {HTMLElement|undefined} submitter The button that submitted the form.
+	 * @return {string} The action, or ''.
+	 */
 	function kindOf( submitter ) {
 		if ( ! submitter ) {
 			return '';
@@ -128,6 +139,15 @@
 		start( kind, ids, this, submitter );
 	} );
 
+	/**
+	 * Send the list form to the server as a background job (the ticked ids, or the whole list),
+	 * then close Bulk edit, clear the ticks and open the job's progress panel.
+	 *
+	 * @param {string}      kind      The action from kindOf().
+	 * @param {string[]}    ids       Ticked product ids (ignored when the whole list is selected).
+	 * @param {HTMLElement} form      The list's form.
+	 * @param {HTMLElement} submitter The button that submitted it.
+	 */
 	function start( kind, ids, form, submitter ) {
 		const fields = $( form ).serializeArray().filter( ( field ) => 'post[]' !== field.name );
 		if ( submitter.name ) {
@@ -168,6 +188,12 @@
 			} );
 	}
 
+	/**
+	 * Show an error notice under the page title and read it out. With no message, says the server
+	 * didn't answer and nothing changed.
+	 *
+	 * @param {string} [message] The server's message.
+	 */
 	function showError( message ) {
 		const $notice = $( '<div class="notice notice-error mmiwc-bulk-error"><p></p></div>' );
 		$notice.find( 'p' ).text( message || __( 'The server didn\'t answer. Nothing was changed. Try again.', 'mmi-tools-for-woocommerce' ) );
@@ -177,6 +203,12 @@
 
 	/* ── One job's panel ───────────────────────────────────────────────── */
 
+	/**
+	 * A job panel's heading, such as "Moving 1,200 products to the Trash".
+	 *
+	 * @param {Object} job The job from the server (kind, total, publish, status).
+	 * @return {string} The heading.
+	 */
 	function titleOf( job ) {
 		const n = number( job.total );
 		switch ( job.kind ) {
@@ -201,6 +233,7 @@
 			: sprintf( _n( 'Bulk editing %s product', 'Bulk editing %s products', job.total, 'mmi-tools-for-woocommerce' ), n );
 	}
 
+	/** "About N minutes left.", rounded, never under one minute. */
 	function minutes( ms ) {
 		const m = Math.max( 1, Math.round( ms / 60000 ) );
 		/* translators: %s: number of minutes */

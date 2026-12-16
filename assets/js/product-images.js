@@ -49,11 +49,13 @@
 		pictures[ id ] = config.images[ id ];
 	} );
 
+	/** A positive attachment id from a field or attribute value, or 0. */
 	function toId( value ) {
 		const id = parseInt( value, 10 );
 		return id > 0 ? id : 0;
 	}
 
+	/** Read a message to screen readers, when wp.a11y is loaded. */
 	function speak( message ) {
 		if ( window.wp && wp.a11y && wp.a11y.speak ) {
 			wp.a11y.speak( message );
@@ -62,6 +64,12 @@
 
 	/* ── Picture data ───────────────────────────────────────────────── */
 
+	/**
+	 * A picture's details, in the shape the page's own data uses, from a wp.media attachment model.
+	 *
+	 * @param {Object} model wp.media attachment model.
+	 * @return {Object} id, file, width, height, size, alt, thumb, edit.
+	 */
 	function fromModel( model ) {
 		const sizes = model.get( 'sizes' ) || {};
 		return {
@@ -102,10 +110,18 @@
 
 	/* ── Details ───────────────────────────────────────────────────── */
 
+	/** "1200 × 800", or '' when the size isn't known. */
 	function dimensions( picture ) {
 		return picture.width && picture.height ? `${ picture.width } × ${ picture.height }` : '';
 	}
 
+	/**
+	 * The details line shown under a picture: the file name (click to copy), size, id, whether it
+	 * has alt text, and a link to open it in the media library.
+	 *
+	 * @param {Object} picture Picture details.
+	 * @return {jQuery} The element.
+	 */
 	function infoElement( picture ) {
 		const $info = $( '<div />', { class: CLASSES.info, 'data-id': picture.id } );
 		const facts = [];
@@ -141,6 +157,10 @@
 		return $info;
 	}
 
+	/**
+	 * Copy a picture's file name to the clipboard and flash the button. Uses the old execCommand
+	 * copy where the Clipboard API isn't allowed (admin over plain HTTP).
+	 */
 	function copyFileName( button ) {
 		const name = $( button ).text();
 		const confirm = function () {
@@ -185,6 +205,12 @@
 
 	/* ── Gallery items ─────────────────────────────────────────────── */
 
+	/**
+	 * Add our tools to one gallery item, once: the "make product image" action (not on videos)
+	 * and, when details are on, the details line and a hover title.
+	 *
+	 * @param {Node} item A node added to the gallery list; anything but li.image is skipped.
+	 */
 	function decorate( item ) {
 		const $item = $( item );
 		if ( ! $item.is( 'li.image' ) || $item.hasClass( CLASSES.decorated ) ) {
@@ -257,10 +283,17 @@
 
 	let lastChange = null;
 
+	/** Set Product image through WordPress's own control; 0 or less empties it. */
 	function setProductImage( id ) {
 		wp.media.featuredImage.set( id > 0 ? id : -1 );
 	}
 
+	/**
+	 * Make a gallery picture the product image. The old product image takes its place in the
+	 * gallery, and the change can be undone from the note.
+	 *
+	 * @param {jQuery} $item The gallery item.
+	 */
 	function makeProductImage( $item ) {
 		const $list = $( SELECTORS.galleryList );
 		const newId = toId( $item.attr( 'data-attachment_id' ) );
@@ -291,6 +324,10 @@
 		}
 	}
 
+	/**
+	 * Undo the last change: put a moved product image back, or reverse a swap so each picture
+	 * returns to where it was.
+	 */
 	function undo() {
 		if ( ! lastChange ) {
 			return;
@@ -332,6 +369,7 @@
 		} );
 	}
 
+	/** Show a note with an Undo button under Product image, replacing any earlier note, and read it out. */
 	function showNote( message ) {
 		const $box = $( SELECTORS.featuredBox );
 		$box.children( '.mmiwc-note' ).remove();
@@ -364,7 +402,7 @@
 			// The tile sits under the pointer. Left at the grab point on the large product image it trailed
 			// far behind, and the gallery only takes an item once half of it is over the gallery.
 			cursorAt: { left: DRAG.tileHalf, top: DRAG.tileHalf },
-			// The copy that lands in the gallery: a gallery item, like WooCommerce's own.
+			/** The copy that lands in the gallery: a gallery item, like WooCommerce's own. */
 			helper: function () {
 				const id = toId( $( SELECTORS.featuredInput ).val() );
 				const known = pictures[ id ];
@@ -374,6 +412,12 @@
 		} );
 	}
 
+	/**
+	 * Let the gallery take the product image: highlight the gallery while it is dragged, and when
+	 * it lands, keep it there, empty Product image and offer Undo.
+	 *
+	 * @param {jQuery} $list The gallery list.
+	 */
 	function enableGalleryDrop( $list ) {
 		const $box = $( SELECTORS.galleryBox );
 		const fromProductImage = ( ui ) => $( ui.item ).is( SELECTORS.featuredLink );
@@ -403,6 +447,12 @@
 		} );
 	}
 
+	/**
+	 * Make the Product image box a drop target for gallery pictures (not videos). Dropping one
+	 * makes it the product image once the gallery's sortable has finished.
+	 *
+	 * @param {jQuery} $list The gallery list.
+	 */
 	function enableDrop( $list ) {
 		const $box = $( SELECTORS.featuredBox );
 		let dropped = null;
@@ -412,23 +462,29 @@
 
 		$box.droppable( {
 			tolerance: 'pointer',
+			/** Only pictures dragged out of this product's gallery; videos can't be the product image. */
 			accept: function ( $dragged ) {
 				return $dragged.is( 'li.image' )
 					&& 'video' !== $dragged.attr( 'data-media_type' )
 					&& $dragged.closest( SELECTORS.gallery ).length > 0;
 			},
+			/** Highlight the box while a picture it accepts is being dragged. */
 			activate: function () {
 				$box.addClass( CLASSES.dropActive );
 			},
+			/** Drop both highlights when the drag ends. */
 			deactivate: function () {
 				$box.removeClass( [ CLASSES.dropActive, CLASSES.dropHover ] );
 			},
+			/** Stronger highlight while the picture is over the box. */
 			over: function () {
 				$box.addClass( CLASSES.dropHover );
 			},
+			/** Back to the plain highlight when the picture leaves the box. */
 			out: function () {
 				$box.removeClass( CLASSES.dropHover );
 			},
+			/** Remember the dropped item; the swap waits for the sortable's stop (below). */
 			drop: function ( event, ui ) {
 				dropped = ui.draggable;
 			},
@@ -438,6 +494,7 @@
 		// on its way to Product image. Draw it on the page instead, as a picture tile.
 		$list.sortable( 'option', {
 			appendTo: document.body,
+			/** The dragged copy: a tile with the item's picture, drawn on the page so the box can't clip it. */
 			helper: function ( event, $item ) {
 				const $helper = $( '<div />', { class: CLASSES.dragHelper } );
 				$item.children( 'img, video' ).first().clone().appendTo( $helper );
@@ -457,6 +514,7 @@
 
 	/* ── Gallery view switch ────────────────────────────────────────── */
 
+	/** The remembered gallery view, 'list' or 'thumbnails' (the default, also when storage is blocked). */
 	function readView() {
 		try {
 			return window.localStorage.getItem( VIEW_KEY ) === 'list' ? 'list' : 'thumbnails';
@@ -465,6 +523,12 @@
 		}
 	}
 
+	/**
+	 * Show the gallery as thumbnails or a list, mark the pressed button, and remember the choice
+	 * in this browser.
+	 *
+	 * @param {string} view 'list' or 'thumbnails'.
+	 */
 	function applyView( view ) {
 		$( SELECTORS.gallery ).toggleClass( CLASSES.listView, 'list' === view );
 		$( '.mmiwc-view button' ).each( function () {
@@ -477,6 +541,7 @@
 		}
 	}
 
+	/** Add the Thumbnails / List buttons above the gallery and apply the remembered view. */
 	function addViewSwitch() {
 		const $switch = $( '<div />', { class: 'mmiwc-view', role: 'group', 'aria-label': i18n.view } );
 		[ [ 'thumbnails', i18n.thumbnails ], [ 'list', i18n.list ] ].forEach( function ( option ) {
