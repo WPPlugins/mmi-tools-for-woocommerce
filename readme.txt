@@ -4,7 +4,7 @@ Tags: woocommerce, product images, bulk edit, admin columns, media library
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.4.1
+Stable tag: 1.4.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -120,6 +120,9 @@ Yes. Their steps take turns, so the server never runs two at once.
 5. Choose the Products list's columns in Screen Options: add product fields, take columns out, reorder, rename and size them.
 
 == Changelog ==
+
+= 1.4.2 =
+* Tested with WooCommerce 11.4. No change to how the plugin works.
 
 = 1.4.1 =
 * Code comments brought up to date. No change to how the plugin works.

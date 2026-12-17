@@ -3,7 +3,7 @@
  * Plugin Name:       MMI Tools for WooCommerce
  * Plugin URI:        https://wordpress.org/plugins/mmi-tools-for-woocommerce/
  * Description:       Faster product pictures on the product edit screen, and the columns you choose on the Products list: drag pictures between Product image and the gallery, see each picture's details, add, remove, reorder, rename and size list columns; and bulk changes to hundreds of products that run in steps instead of timing out.
- * Version:           1.4.1
+ * Version:           1.4.2
  * Requires at least: 6.5
  * Requires PHP:      7.4
  * Requires Plugins:  woocommerce
@@ -13,7 +13,7 @@
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:       mmi-tools-for-woocommerce
  * WC requires at least: 9.0
- * WC tested up to:   11.3
+ * WC tested up to:   11.4
  *
  * @package MMIWC
  */
@@ -22,7 +22,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'MMIWC_VERSION', '1.4.1' );
+define( 'MMIWC_VERSION', '1.4.2' );
 define( 'MMIWC_FILE', __FILE__ );
 define( 'MMIWC_PATH', plugin_dir_path( __FILE__ ) );
 define( 'MMIWC_URL', plugin_dir_url( __FILE__ ) );
